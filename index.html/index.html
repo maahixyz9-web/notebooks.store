@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="hi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notebook Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    .animate-fade-in-up {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .animate-pulse-slow {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .shimmer-btn {
+      background: linear-gradient(90deg, #8b5cf6 25%, #a78bfa 50%, #8b5cf6 75%);
+      background-size: 200% 100%;
+      animation: shimmer 2s infinite;
+    }
+    
+    .notebook-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .notebook-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
+    }
+    
+    .nav-link {
+      position: relative;
+      transition: color 0.3s ease;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .glass-card {
+      background: rgba(30, 30, 40, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .btn-primary {
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(139, 92, 246, 0.4);
+    }
+    
+    .social-icon {
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: rgba(139, 92, 246, 0.2);
+      border: 2px solid rgba(139, 92, 246, 0.5);
+      color: #a78bfa;
+    }
+    
+    .social-icon:hover {
+      transform: scale(1.2) translateY(-5px);
+      background: rgba(139, 92, 246, 0.4);
+      border-color: rgba(139, 92, 246, 0.8);
+      box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+      color: #fff;
+    }
+    
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #1e1e28;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #8b5cf6;
+      border-radius: 3px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900 text-gray-100">
+  <div id="app" class="h-full w-full overflow-auto custom-scrollbar"><!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-40 glass-card w-full">
+    <div class="px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('home')"><span class="text-3xl animate-float">📓</span> <span id="store-name-nav" class="text-lg sm:text-xl font-bold gradient-text">Notebook Store</span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-4"><button onclick="showPage('cart')" class="relative p-2 text-gray-300 hover:text-white transition-colors"> <span class="text-2xl">🛒</span> <span id="cart-count" class="absolute -top-1 -right-1 bg-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">0</span> </button> <button id="auth-btn" onclick="showPage('login')" class="shimmer-btn px-3 sm:px-4 py-2 rounded-full text-white font-medium text-sm sm:text-base"> Login </button> <button onclick="toggleMenu()" class="md:hidden text-gray-300 hover:text-white text-2xl p-2">☰</button>
+      </div>
+     </div>
+    </div>
+   </nav><!-- Side Menu -->
+   <div id="side-menu" class="fixed left-0 top-0 h-full w-64 glass-card transform -translate-x-full transition-transform duration-300 z-50 overflow-y-auto pt-20 px-4">
+    <div class="space-y-2"><button onclick="showPage('home'); toggleMenu()" class="w-full text-left px-4 py-3 rounded-lg hover:bg-purple-600/20 transition-colors text-gray-300 hover:text-white font-medium">🏠 Home</button> <button onclick="showPage('cart'); toggleMenu()" class="w-full text-left px-4 py-3 rounded-lg hover:bg-purple-600/20 transition-colors text-gray-300 hover:text-white font-medium">🛒 Cart</button> <button onclick="showPage('orders'); toggleMenu()" class="w-full text-left px-4 py-3 rounded-lg hover:bg-purple-600/20 transition-colors text-gray-300 hover:text-white font-medium">📦 Orders</button> <button onclick="showPage('help'); toggleMenu()" class="w-full text-left px-4 py-3 rounded-lg hover:bg-purple-600/20 transition-colors text-gray-300 hover:text-white font-medium">❓ Help</button>
+    </div>
+    <div class="border-t border-gray-700 mt-6 pt-6">
+     <p class="px-4 text-gray-400 text-sm mb-3">Account</p><button id="menu-auth-btn" onclick="showPage('login'); toggleMenu()" class="w-full text-left px-4 py-3 rounded-lg hover:bg-purple-600/20 transition-colors text-gray-300 hover:text-white font-medium">👤 Login</button>
+    </div>
+   </div><!-- Menu Overlay -->
+   <div id="menu-overlay" class="fixed inset-0 bg-black/50 hidden z-40 md:hidden" onclick="toggleMenu()"></div><!-- Home Page -->
+   <div id="page-home" class="page pt-24 pb-16 px-4"><!-- Hero Section -->
+    <div class="max-w-7xl mx-auto text-center mb-16">
+     <h1 id="hero-title" class="text-4xl md:text-6xl font-bold mb-4 animate-fade-in-up"><span class="gradient-text">Notebook Store</span></h1>
+     <p id="hero-tagline" class="text-xl text-gray-400 mb-8 animate-fade-in-up stagger-1">Premium Notebooks for Creative Minds ✨</p><button onclick="document.getElementById('notebooks-section').scrollIntoView({behavior: 'smooth'})" class="btn-primary shimmer-btn px-8 py-3 rounded-full text-white font-semibold animate-fade-in-up stagger-2"> Explore Collection 📚 </button>
+    </div><!-- Motivational Quote -->
+    <div class="max-w-4xl mx-auto mb-16 text-center">
+     <p class="text-2xl md:text-3xl font-bold text-gray-200 italic">"Your thoughts become ink, your dreams become pages, and your notebooks become your legacy." ✨</p>
+    </div><!-- Features Section -->
+    <div class="max-w-7xl mx-auto mb-20">
+     <h2 class="text-3xl font-bold text-center mb-12 gradient-text">Why Choose Us? 🌟</h2>
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div class="glass-card rounded-xl p-6 text-center animate-fade-in-up stagger-1"><span class="text-5xl mb-4 block animate-float">🚀</span>
+       <h3 class="text-xl font-bold mb-2">Fast Delivery</h3>
+       <p class="text-gray-400">2-3 days delivery across India</p>
+      </div>
+      <div class="glass-card rounded-xl p-6 text-center animate-fade-in-up stagger-2"><span class="text-5xl mb-4 block animate-float" style="animation-delay: 0.5s">💎</span>
+       <h3 class="text-xl font-bold mb-2">Premium Quality</h3>
+       <p class="text-gray-400">100% quality guaranteed</p>
+      </div>
+      <div class="glass-card rounded-xl p-6 text-center animate-fade-in-up stagger-3"><span class="text-5xl mb-4 block animate-float" style="animation-delay: 1s">🎨</span>
+       <h3 class="text-xl font-bold mb-2">Customizable</h3>
+       <p class="text-gray-400">Design your own notebook</p>
+      </div>
+      <div class="glass-card rounded-xl p-6 text-center animate-fade-in-up stagger-4"><span class="text-5xl mb-4 block animate-float" style="animation-delay: 1.5s">💰</span>
+       <h3 class="text-xl font-bold mb-2">Most Affordable</h3>
+       <p class="text-gray-400">Best prices in market</p>
+      </div>
+     </div>
+    </div><!-- Notebooks Section -->
+    <div id="notebooks-section" class="max-w-7xl mx-auto">
+     <h2 class="text-3xl font-bold text-center mb-12 gradient-text">📔 Notebook Collection</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8"><!-- Notebook 1 - Classic -->
+      <div class="notebook-card glass-card rounded-2xl overflow-hidden animate-fade-in-up stagger-1">
+       <div class="h-40 md:h-48 bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center"><span class="text-6xl md:text-8xl">📘</span>
+       </div>
+       <div class="p-4 md:p-6">
+        <h3 class="text-lg md:text-xl font-bold mb-2">Classic Blue</h3>
+        <p class="text-gray-400 text-xs md:text-sm mb-4">200 Pages • Ruled • Hardcover</p>
+        <div class="flex items-center justify-between gap-2"><span class="text-xl md:text-2xl font-bold text-purple-400">₹299</span> <button onclick="addToCart('Classic Blue', 299)" class="btn-primary bg-purple-600 hover:bg-purple-700 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium"> Add 🛒 </button>
+        </div>
+       </div>
+      </div><!-- Notebook 2 - Premium -->
+      <div class="notebook-card glass-card rounded-2xl overflow-hidden animate-fade-in-up stagger-2">
+       <div class="h-40 md:h-48 bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center"><span class="text-6xl md:text-8xl">📙</span>
+       </div>
+       <div class="p-4 md:p-6">
+        <h3 class="text-lg md:text-xl font-bold mb-2">Premium Gold</h3>
+        <p class="text-gray-400 text-xs md:text-sm mb-4">300 Pages • Dot Grid • Leather</p>
+        <div class="flex items-center justify-between gap-2"><span class="text-xl md:text-2xl font-bold text-purple-400">₹499</span> <button onclick="addToCart('Premium Gold', 499)" class="btn-primary bg-purple-600 hover:bg-purple-700 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium"> Add 🛒 </button>
+        </div>
+       </div>
+      </div><!-- Notebook 3 - Artist -->
+      <div class="notebook-card glass-card rounded-2xl overflow-hidden animate-fade-in-up stagger-3">
+       <div class="h-40 md:h-48 bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center"><span class="text-6xl md:text-8xl">🎨</span>
+       </div>
+       <div class="p-4 md:p-6">
+        <h3 class="text-lg md:text-xl font-bold mb-2">Artist Red</h3>
+        <p class="text-gray-400 text-xs md:text-sm mb-4">150 Pages • Blank • Sketch Paper</p>
+        <div class="flex items-center justify-between gap-2"><span class="text-xl md:text-2xl font-bold text-purple-400">₹399</span> <button onclick="addToCart('Artist Red', 399)" class="btn-primary bg-purple-600 hover:bg-purple-700 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium"> Add 🛒 </button>
+        </div>
+       </div>
+      </div><!-- Notebook 4 - Eco -->
+      <div class="notebook-card glass-card rounded-2xl overflow-hidden animate-fade-in-up stagger-4">
+       <div class="h-40 md:h-48 bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center"><span class="text-6xl md:text-8xl">📗</span>
+       </div>
+       <div class="p-4 md:p-6">
+        <h3 class="text-lg md:text-xl font-bold mb-2">Eco Green</h3>
+        <p class="text-gray-400 text-xs md:text-sm mb-4">180 Pages • Recycled • Eco-Friendly</p>
+        <div class="flex items-center justify-between gap-2"><span class="text-xl md:text-2xl font-bold text-purple-400">₹249</span> <button onclick="addToCart('Eco Green', 249)" class="btn-primary bg-purple-600 hover:bg-purple-700 px-2 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium"> Add 🛒 </button>
+        </div>
+       </div>
+      </div><!-- Notebook 5 - Customize Your Own -->
+      <div class="notebook-card glass-card rounded-2xl overflow-hidden animate-fade-in-up stagger-1 md:col-span-2 lg:col-span-4">
+       <div class="bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 p-6 md:p-8">
+        <div class="flex flex-col md:flex-row items-center gap-6"><!-- Preview -->
+         <div class="flex flex-col items-center w-full md:w-1/2">
+          <div id="notebook-preview" class="w-48 md:w-56 h-64 md:h-72 rounded-lg shadow-2xl flex flex-col items-center justify-center transition-all duration-500 bg-gradient-to-br from-purple-600 to-pink-600"><span class="text-6xl md:text-7xl mb-4">📓</span>
+           <p id="preview-name" class="text-white font-bold text-lg md:text-xl text-center px-2">Your Name</p>
+           <p id="preview-text" class="text-white/80 text-xs md:text-sm mt-2 text-center px-2">Custom Text</p>
+          </div>
+          <p class="text-white/80 mt-3 text-xs md:text-sm">Live Preview</p>
+         </div><!-- Form -->
+         <div class="w-full md:w-1/2 space-y-4">
+          <h3 class="text-2xl md:text-3xl font-bold text-white mb-4">✨ Create Your Own</h3>
+          <div><label class="block text-white mb-2 font-medium text-sm">Cover Color</label>
+           <div class="grid grid-cols-4 gap-2"><button onclick="setCustomColor('from-purple-600 to-pink-600')" class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 hover:scale-110 transition-transform ring-2 ring-white"></button> <button onclick="setCustomColor('from-blue-600 to-cyan-600')" class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-600 hover:scale-110 transition-transform"></button> <button onclick="setCustomColor('from-green-600 to-emerald-600')" class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-green-600 to-emerald-600 hover:scale-110 transition-transform"></button> <button onclick="setCustomColor('from-orange-600 to-red-600')" class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-gradient-to-br from-orange-600 to-red-600 hover:scale-110 transition-transform"></button>
+           </div>
+          </div>
+          <div><label for="custom-name" class="block text-white mb-2 font-medium text-sm">Your Name</label> <input type="text" id="custom-name" placeholder="Enter your name" maxlength="20" oninput="updatePreview()" class="w-full bg-gray-800/80 border border-gray-700 rounded-lg px-3 py-2 text-white placeholder-gray-500 text-sm">
+          </div>
+          <div><label for="custom-text" class="block text-white mb-2 font-medium text-sm">Custom Text</label> <input type="text" id="custom-text" placeholder="Add custom text" maxlength="30" oninput="updatePreview()" class="w-full bg-gray-800/80 border border-gray-700 rounded-lg px-3 py-2 text-white placeholder-gray-500 text-sm">
+          </div>
+          <div><label for="custom-pages" class="block text-white mb-2 font-medium text-sm">Page Type</label> <select id="custom-pages" class="w-full bg-gray-800/80 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"> <option value="ruled">Ruled Lines</option> <option value="dotgrid">Dot Grid</option> <option value="blank">Blank</option> <option value="graph">Graph Paper</option> </select>
+          </div>
+          <div><label for="custom-page-count" class="block text-white mb-2 font-medium text-sm">Pages</label> <select id="custom-page-count" class="w-full bg-gray-800/80 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"> <option value="100">100 Pages - ₹399</option> <option value="200">200 Pages - ₹499</option> <option value="300">300 Pages - ₹599</option> </select>
+          </div><button onclick="addCustomToCart()" class="w-full btn-primary bg-yellow-500 hover:bg-yellow-600 py-3 rounded-xl text-gray-900 font-bold text-base md:text-lg mt-2"> Add Custom 🛒 </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Cart Page -->
+   <div id="page-cart" class="page hidden pt-24 pb-16 px-4">
+    <div class="max-w-4xl mx-auto">
+     <h1 class="text-4xl font-bold text-center mb-4 gradient-text animate-fade-in-up">🛒 Your Cart</h1>
+     <p class="text-center text-gray-400 mb-12 animate-fade-in-up stagger-1">Review your items before checkout</p>
+     <div class="glass-card rounded-2xl p-6 animate-fade-in-up stagger-2">
+      <div id="cart-items" class="space-y-4 mb-6">
+       <p class="text-gray-400 text-center py-8">Your cart is empty 🛒</p>
+      </div>
+      <div id="cart-summary" class="hidden border-t border-gray-700 pt-6">
+       <div class="flex justify-between items-center mb-6"><span class="text-xl font-bold">Total:</span> <span id="cart-total" class="text-3xl font-bold text-purple-400">₹0</span>
+       </div><button onclick="processOrder()" id="checkout-btn" class="w-full btn-primary shimmer-btn py-4 rounded-xl text-white font-bold text-lg"> Process Order 📦 </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Orders Page -->
+   <div id="page-orders" class="page hidden pt-24 pb-16 px-4">
+    <div class="max-w-4xl mx-auto">
+     <h1 class="text-4xl font-bold text-center mb-4 gradient-text animate-fade-in-up">📦 Your Orders</h1>
+     <p class="text-center text-gray-400 mb-12 animate-fade-in-up stagger-1">Track all your orders here</p>
+     <div id="orders-container" class="space-y-4 animate-fade-in-up stagger-2">
+      <div class="glass-card rounded-xl p-8 text-center"><span class="text-6xl mb-4 block">📭</span>
+       <p class="text-gray-400">No orders yet. Start shopping!</p><button onclick="showPage('home')" class="btn-primary bg-purple-600 hover:bg-purple-700 px-6 py-2 rounded-lg mt-4"> Browse Notebooks 📚 </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Login/Signup Page -->
+   <div id="page-login" class="page hidden pt-24 pb-16 px-4">
+    <div class="max-w-md mx-auto">
+     <div class="glass-card rounded-2xl p-8 animate-fade-in-up">
+      <div class="text-center mb-8"><span class="text-6xl mb-4 block animate-float">👤</span>
+       <h1 id="auth-title" class="text-3xl font-bold gradient-text">Welcome Back!</h1>
+      </div>
+      <div id="login-form">
+       <div class="space-y-4">
+        <div id="signup-name-field" class="hidden"><label for="signup-name" class="block text-gray-300 mb-2 font-medium">Full Name</label> <input type="text" id="signup-name" placeholder="Enter your name" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500">
+        </div>
+        <div><label for="auth-email" class="block text-gray-300 mb-2 font-medium">Email</label> <input type="email" id="auth-email" placeholder="Enter your email" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500">
+        </div>
+        <div><label for="auth-password" class="block text-gray-300 mb-2 font-medium">Password</label> <input type="password" id="auth-password" placeholder="Enter your password" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500">
+        </div><button onclick="handleAuth()" class="w-full btn-primary shimmer-btn py-4 rounded-xl text-white font-bold text-lg"> <span id="auth-btn-text">Login</span> </button>
+        <p class="text-center text-gray-400"><span id="auth-switch-text">Don't have an account?</span> <button onclick="toggleAuthMode()" class="text-purple-400 hover:text-purple-300 font-medium ml-1" id="auth-switch-btn">Sign Up</button></p>
+       </div>
+      </div>
+      <div id="user-profile" class="hidden text-center"><span class="text-6xl mb-4 block">🎉</span>
+       <h2 class="text-2xl font-bold mb-2">Welcome, <span id="user-name-display">User</span>!</h2>
+       <p class="text-gray-400 mb-6" id="user-email-display">user@email.com</p><button onclick="handleLogout()" class="btn-primary bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-medium"> Logout 👋 </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Help Page -->
+   <div id="page-help" class="page hidden pt-24 pb-16 px-4">
+    <div class="max-w-4xl mx-auto">
+     <h1 class="text-4xl font-bold text-center mb-4 gradient-text animate-fade-in-up">❓ Help &amp; Support</h1>
+     <p class="text-center text-gray-400 mb-12 animate-fade-in-up stagger-1">We're here to help you!</p>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+      <div class="glass-card rounded-xl p-6 animate-fade-in-up stagger-1"><span class="text-4xl mb-4 block">📞</span>
+       <h3 class="text-xl font-bold mb-2">Contact Us</h3>
+       <p class="text-gray-400 mb-4">Call us at: +91 98765 43210</p>
+       <p class="text-gray-400">Mon-Sat: 9AM - 6PM</p>
+      </div>
+      <div class="glass-card rounded-xl p-6 animate-fade-in-up stagger-2"><span class="text-4xl mb-4 block">📧</span>
+       <h3 class="text-xl font-bold mb-2">Email Support</h3>
+       <p class="text-gray-400 mb-4">support@notebookstore.com</p>
+       <p class="text-gray-400">Response within 24 hours</p>
+      </div>
+     </div>
+     <div class="glass-card rounded-2xl p-8 animate-fade-in-up stagger-3">
+      <h2 class="text-2xl font-bold mb-6 gradient-text">Frequently Asked Questions</h2>
+      <div class="space-y-4">
+       <details class="group"><summary class="flex items-center justify-between cursor-pointer bg-gray-800/50 rounded-lg px-4 py-3 hover:bg-gray-800 transition-colors"> <span class="font-medium">📦 Shipping Information</span> <span class="text-purple-400 group-open:rotate-180 transition-transform">▼</span> </summary>
+        <p class="px-4 py-3 text-gray-400">We offer nationwide shipping across India with multiple delivery options. Standard delivery takes 2-3 business days. Express delivery (1-2 days) is available for major cities with an additional charge of ₹99. Free shipping on orders above ₹500. All orders are packed securely to ensure your notebooks arrive in perfect condition. You'll receive a tracking number via email once your order is shipped.</p>
+       </details>
+       <details class="group"><summary class="flex items-center justify-between cursor-pointer bg-gray-800/50 rounded-lg px-4 py-3 hover:bg-gray-800 transition-colors"> <span class="font-medium">🔄 Return &amp; Exchange Policy</span> <span class="text-purple-400 group-open:rotate-180 transition-transform">▼</span> </summary>
+        <p class="px-4 py-3 text-gray-400">We offer a 7-day return and exchange policy for all unused notebooks in original packaging. If you receive a damaged product, contact us within 24 hours for immediate replacement or refund. Custom-designed notebooks cannot be returned or exchanged unless there's a manufacturing defect. Return shipping is free for defective items. To initiate a return, please contact our support team with your order number and reason for return.</p>
+       </details>
+       <details class="group"><summary class="flex items-center justify-between cursor-pointer bg-gray-800/50 rounded-lg px-4 py-3 hover:bg-gray-800 transition-colors"> <span class="font-medium">How long does delivery take?</span> <span class="text-purple-400 group-open:rotate-180 transition-transform">▼</span> </summary>
+        <p class="px-4 py-3 text-gray-400">Standard delivery takes 2-3 business days across India. Express delivery (1-2 days) is available for an additional fee.</p>
+       </details>
+       <details class="group"><summary class="flex items-center justify-between cursor-pointer bg-gray-800/50 rounded-lg px-4 py-3 hover:bg-gray-800 transition-colors"> <span class="font-medium">Can I return my notebook?</span> <span class="text-purple-400 group-open:rotate-180 transition-transform">▼</span> </summary>
+        <p class="px-4 py-3 text-gray-400">Yes! We offer a 7-day return policy for unused notebooks. Custom notebooks cannot be returned unless there's a defect.</p>
+       </details>
+       <details class="group"><summary class="flex items-center justify-between cursor-pointer bg-gray-800/50 rounded-lg px-4 py-3 hover:bg-gray-800 transition-colors"> <span class="font-medium">How do I track my order?</span> <span class="text-purple-400 group-open:rotate-180 transition-transform">▼</span> </summary>
+        <p class="px-4 py-3 text-gray-400">Once your order is shipped, you'll receive a tracking link via email. You can also check the Orders page for status updates.</p>
+       </details>
+       <details class="group"><summary class="flex items-center justify-between cursor-pointer bg-gray-800/50 rounded-lg px-4 py-3 hover:bg-gray-800 transition-colors"> <span class="font-medium">Do you ship internationally?</span> <span class="text-purple-400 group-open:rotate-180 transition-transform">▼</span> </summary>
+        <p class="px-4 py-3 text-gray-400">Currently, we ship within India only. International shipping will be available soon!</p>
+       </details>
+      </div>
+     </div><!-- Contact Form -->
+     <div class="glass-card rounded-2xl p-8 mt-8 animate-fade-in-up stagger-4">
+      <h2 class="text-2xl font-bold mb-6 gradient-text">Send Us a Message</h2>
+      <form onsubmit="submitHelpForm(event)" class="space-y-4">
+       <div><label for="help-name" class="block text-gray-300 mb-2 font-medium">Your Name</label> <input type="text" id="help-name" required placeholder="Enter your name" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500">
+       </div>
+       <div><label for="help-email" class="block text-gray-300 mb-2 font-medium">Email</label> <input type="email" id="help-email" required placeholder="Enter your email" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500">
+       </div>
+       <div><label for="help-message" class="block text-gray-300 mb-2 font-medium">Message</label> <textarea id="help-message" required rows="4" placeholder="How can we help you?" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 resize-none"></textarea>
+       </div><button type="submit" class="w-full btn-primary shimmer-btn py-4 rounded-xl text-white font-bold text-lg"> Send Message ✉️ </button>
+      </form>
+     </div>
+    </div>
+   </div><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-4 right-4 transform translate-y-full opacity-0 transition-all duration-300 z-50">
+    <div class="glass-card rounded-xl px-6 py-4 flex items-center gap-3 shadow-2xl"><span id="toast-icon" class="text-2xl">✅</span> <span id="toast-message" class="text-white font-medium">Message</span>
+    </div>
+   </div><!-- Footer -->
+   <footer class="glass-card border-t border-purple-500/20 py-8 px-4">
+    <div class="max-w-7xl mx-auto">
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+      <div>
+       <div class="flex items-center gap-2 mb-4"><span class="text-3xl">📓</span> <span class="text-xl font-bold gradient-text">Notebook Store</span>
+       </div>
+       <p class="text-gray-400 text-sm">Premium notebooks for every creative mind.</p>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4">Quick Links</h4>
+       <ul class="space-y-2 text-gray-400 text-sm">
+        <li><button onclick="showPage('home')" class="hover:text-white transition-colors">Home</button></li>
+        <li><button onclick="showPage('cart')" class="hover:text-white transition-colors">Cart</button></li>
+        <li><button onclick="showPage('orders')" class="hover:text-white transition-colors">Orders</button></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4">Support</h4>
+       <ul class="space-y-2 text-gray-400 text-sm">
+        <li><button onclick="showPage('help')" class="hover:text-white transition-colors">Help Center</button></li>
+        <li><button onclick="showPage('help')" class="hover:text-white transition-colors">Shipping Info</button></li>
+        <li><button onclick="showPage('help')" class="hover:text-white transition-colors">Returns</button></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4">Follow Us</h4>
+       <div class="flex gap-3 flex-wrap justify-center md:justify-start"><a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="social-icon" title="Instagram"> <i class="fab fa-instagram"></i> </a> <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="social-icon" title="Facebook"> <i class="fab fa-facebook"></i> </a> <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="social-icon" title="WhatsApp"> <i class="fab fa-whatsapp"></i> </a> <a href="https://www.twitter.com" target="_blank" rel="noopener noreferrer" class="social-icon" title="Twitter"> <i class="fab fa-twitter"></i> </a> <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="social-icon" title="YouTube"> <i class="fab fa-youtube"></i> </a>
+       </div>
+      </div>
+     </div>
+     <div class="border-t border-gray-700 pt-6 text-center text-gray-400 text-sm">
+      <p>© 2026 Notebook Store. Made with ❤️ in India</p>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // State Management
+    let cart = [];
+    let orders = [];
+    let currentUser = null;
+    let isSignupMode = false;
+    let customColor = 'from-purple-600 to-pink-600';
+    
+    // Default Configuration
+    const defaultConfig = {
+      store_name: 'Notebook Store',
+      tagline: 'Premium Notebooks for Creative Minds ✨',
+      instagram_url: 'https://www.instagram.com',
+      facebook_url: 'https://www.facebook.com',
+      whatsapp_number: '+91',
+      primary_color: '#8b5cf6',
+      secondary_color: '#ec4899',
+      background_color: '#111827',
+      text_color: '#f3f4f6',
+      accent_color: '#f59e0b'
+    };
+    
+    let config = { ...defaultConfig };
+    
+    // Element SDK Initialization
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          updateUI();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => window.elementSdk.setConfig({ background_color: v })
+            },
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (v) => window.elementSdk.setConfig({ primary_color: v })
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => window.elementSdk.setConfig({ text_color: v })
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (v) => window.elementSdk.setConfig({ secondary_color: v })
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => window.elementSdk.setConfig({ accent_color: v })
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['store_name', cfg.store_name || defaultConfig.store_name],
+          ['tagline', cfg.tagline || defaultConfig.tagline],
+          ['instagram_url', cfg.instagram_url || defaultConfig.instagram_url],
+          ['facebook_url', cfg.facebook_url || defaultConfig.facebook_url],
+          ['whatsapp_number', cfg.whatsapp_number || defaultConfig.whatsapp_number]
+        ])
+      });
+    }
+    
+    // Data SDK Initialization
+    const dataHandler = {
+      onDataChanged(data) {
+        orders = data.filter(d => d.type === 'order');
+        renderOrders();
+      }
+    };
+    
+    if (window.dataSdk) {
+      window.dataSdk.init(dataHandler);
+    }
+    
+    // UI Update Function
+    function updateUI() {
+      const storeName = config.store_name || defaultConfig.store_name;
+      const tagline = config.tagline || defaultConfig.tagline;
+      
+      document.getElementById('store-name-nav').textContent = storeName;
+      document.getElementById('hero-title').innerHTML = `<span class="gradient-text">${storeName}</span>`;
+      document.getElementById('hero-tagline').textContent = tagline;
+      
+      // Update social links
+      const instagramLink = document.querySelector('a[title="Instagram"]');
+      const facebookLink = document.querySelector('a[title="Facebook"]');
+      const whatsappLink = document.querySelector('a[title="WhatsApp"]');
+      
+      if (instagramLink) instagramLink.href = config.instagram_url || defaultConfig.instagram_url;
+      if (facebookLink) facebookLink.href = config.facebook_url || defaultConfig.facebook_url;
+      if (whatsappLink) {
+        const whatsappNumber = (config.whatsapp_number || defaultConfig.whatsapp_number).replace(/\s/g, '');
+        whatsappLink.href = `https://wa.me/${whatsappNumber}`;
+      }
+    }
+    
+    // Navigation Functions
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.getElementById('page-' + pageId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function toggleMenu() {
+      const menu = document.getElementById('side-menu');
+      const overlay = document.getElementById('menu-overlay');
+      
+      menu.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+    
+    // Cart Management
+    function addToCart(name, price) {
+      const existingItem = cart.find(item => item.name === name);
+      if (existingItem) {
+        existingItem.quantity++;
+      } else {
+        cart.push({ name, price, quantity: 1 });
+      }
+      updateCartCount();
+      showToast('Added to cart!', '🛒');
+    }
+    
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartCount();
+      renderCart();
+    }
+    
+    function updateQuantity(index, delta) {
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) {
+        removeFromCart(index);
+      } else {
+        renderCart();
+      }
+    }
+    
+    function updateCartCount() {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cart-count').textContent = count;
+      renderCart();
+    }
+    
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      const summary = document.getElementById('cart-summary');
+      
+      if (cart.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 text-center py-8">Your cart is empty 🛒</p>';
+        summary.classList.add('hidden');
+        return;
+      }
+      
+      let total = 0;
+      container.innerHTML = cart.map((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        return `
+          <div class="flex items-center justify-between bg-gray-800/50 rounded-xl p-4">
+            <div class="flex items-center gap-4">
+              <span class="text-3xl">📓</span>
+              <div>
+                <h3 class="font-bold">${item.name}</h3>
+                <p class="text-gray-400 text-sm">₹${item.price} each</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2 bg-gray-700 rounded-lg">
+                <button onclick="updateQuantity(${index}, -1)" class="px-3 py-1 hover:bg-gray-600 rounded-l-lg transition-colors">-</button>
+                <span class="px-2">${item.quantity}</span>
+                <button onclick="updateQuantity(${index}, 1)" class="px-3 py-1 hover:bg-gray-600 rounded-r-lg transition-colors">+</button>
+              </div>
+              <span class="font-bold text-purple-400 w-20 text-right">₹${itemTotal}</span>
+              <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-300 transition-colors p-2">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      document.getElementById('cart-total').textContent = '₹' + total;
+      summary.classList.remove('hidden');
+    }
+    
+    // Order Processing
+    async function processOrder() {
+      if (!currentUser) {
+        showToast('Please login first!', '⚠️');
+        showPage('login');
+        return;
+      }
+      
+      if (cart.length === 0) {
+        showToast('Cart is empty!', '⚠️');
+        return;
+      }
+      
+      if (orders.length >= 999) {
+        showToast('Order limit reached!', '⚠️');
+        return;
+      }
+      
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Processing...</span>';
+      
+      const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const itemsList = cart.map(item => `${item.name} x${item.quantity}`).join(', ');
+      
+      const orderData = {
+        type: 'order',
+        user_email: currentUser.email,
+        user_name: currentUser.name,
+        items: itemsList,
+        total: total,
+        status: 'Processing',
+        created_at: new Date().toISOString()
+      };
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(orderData);
+        if (result.isOk) {
+          cart = [];
+          updateCartCount();
+          showToast('Order placed successfully!', '🎉');
+          showPage('orders');
+        } else {
+          showToast('Order failed. Try again!', '❌');
+        }
+      }
+      
+      btn.disabled = false;
+      btn.innerHTML = 'Process Order 📦';
+    }
+    
+    // Render Orders
+    function renderOrders() {
+      const container = document.getElementById('orders-container');
+      
+      if (!currentUser) {
+        container.innerHTML = `
+          <div class="glass-card rounded-xl p-8 text-center">
+            <span class="text-6xl mb-4 block">🔒</span>
+            <p class="text-gray-400 mb-4">Please login to view your orders</p>
+            <button onclick="showPage('login')" class="btn-primary bg-purple-600 hover:bg-purple-700 px-6 py-2 rounded-lg">
+              Login 👤
+            </button>
+          </div>
+        `;
+        return;
+      }
+      
+      const userOrders = orders.filter(o => o.user_email === currentUser.email);
+      
+      if (userOrders.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-xl p-8 text-center">
+            <span class="text-6xl mb-4 block">📭</span>
+            <p class="text-gray-400">No orders yet. Start shopping!</p>
+            <button onclick="showPage('home')" class="btn-primary bg-purple-600 hover:bg-purple-700 px-6 py-2 rounded-lg mt-4">
+              Browse Notebooks 📚
+            </button>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = userOrders.map((order, index) => {
+        const date = new Date(order.created_at).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+        const statusColor = order.status === 'Processing' ? 'text-yellow-400' : 
+                           order.status === 'Shipped' ? 'text-blue-400' : 'text-green-400';
+        
+        return `
+          <div class="glass-card rounded-xl p-6 animate-fade-in-up" style="animation-delay: ${index * 0.1}s">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">📦</span>
+                <div>
+                  <h3 class="font-bold">Order #${order.__backendId?.slice(-6) || (index + 1)}</h3>
+                  <p class="text-gray-400 text-sm">${date}</p>
+                </div>
+              </div>
+              <span class="${statusColor} font-medium bg-gray-800 px-3 py-1 rounded-full text-sm">
+                ${order.status}
+              </span>
+            </div>
+            <div class="bg-gray-800/50 rounded-lg p-4">
+              <p class="text-gray-300 mb-2"><strong>Items:</strong> ${order.items}</p>
+              <p class="text-purple-400 font-bold text-lg">Total: ₹${order.total}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // Customization Functions
+    function setCustomColor(color) {
+      customColor = color;
+      const preview = document.getElementById('notebook-preview');
+      preview.className = `w-64 h-80 rounded-lg shadow-2xl flex flex-col items-center justify-center transition-all duration-500 bg-gradient-to-br ${color}`;
+    }
+    
+    function updatePreview() {
+      const name = document.getElementById('custom-name').value || 'Your Name';
+      const text = document.getElementById('custom-text').value || 'Custom Text';
+      document.getElementById('preview-name').textContent = name;
+      document.getElementById('preview-text').textContent = text;
+    }
+    
+    function addCustomToCart() {
+      const name = document.getElementById('custom-name').value || 'Custom';
+      const pageCount = document.getElementById('custom-page-count').value;
+      const pageType = document.getElementById('custom-pages').value;
+      
+      const prices = { '100': 399, '200': 499, '300': 599 };
+      const price = prices[pageCount];
+      
+      const customName = `Custom Notebook (${name}) - ${pageCount}pg ${pageType}`;
+      addToCart(customName, price);
+    }
+    
+    // Authentication Functions
+    function toggleAuthMode() {
+      isSignupMode = !isSignupMode;
+      const title = document.getElementById('auth-title');
+      const btnText = document.getElementById('auth-btn-text');
+      const switchText = document.getElementById('auth-switch-text');
+      const switchBtn = document.getElementById('auth-switch-btn');
+      const nameField = document.getElementById('signup-name-field');
+      
+      if (isSignupMode) {
+        title.textContent = 'Create Account';
+        btnText.textContent = 'Sign Up';
+        switchText.textContent = 'Already have an account?';
+        switchBtn.textContent = 'Login';
+        nameField.classList.remove('hidden');
+      } else {
+        title.textContent = 'Welcome Back!';
+        btnText.textContent = 'Login';
+        switchText.textContent = "Don't have an account?";
+        switchBtn.textContent = 'Sign Up';
+        nameField.classList.add('hidden');
+      }
+    }
+    
+    function handleAuth() {
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('signup-name').value;
+      
+      if (!email || !password) {
+        showToast('Please fill all fields!', '⚠️');
+        return;
+      }
+      
+      if (isSignupMode && !name) {
+        showToast('Please enter your name!', '⚠️');
+        return;
+      }
+      
+      if (isSignupMode) {
+        const userData = { email, name, password };
+        localStorage.setItem('notebook_user', JSON.stringify(userData));
+        currentUser = { email, name };
+        showToast('Account created!', '🎉');
+      } else {
+        const stored = localStorage.getItem('notebook_user');
+        if (stored) {
+          const userData = JSON.parse(stored);
+          if (userData.email === email && userData.password === password) {
+            currentUser = { email: userData.email, name: userData.name };
+            showToast('Login successful!', '🎉');
+          } else {
+            showToast('Invalid credentials!', '❌');
+            return;
+          }
+        } else {
+          currentUser = { email, name: email.split('@')[0] };
+          localStorage.setItem('notebook_user', JSON.stringify({ email, name: currentUser.name, password }));
+          showToast('Login successful!', '🎉');
+        }
+      }
+      
+      updateAuthUI();
+      renderOrders();
+      showPage('home');
+    }
+    
+    function handleLogout() {
+      currentUser = null;
+      updateAuthUI();
+      showToast('Logged out!', '👋');
+      showPage('home');
+    }
+    
+    function updateAuthUI() {
+      const authBtn = document.getElementById('auth-btn');
+      const loginForm = document.getElementById('login-form');
+      const userProfile = document.getElementById('user-profile');
+      
+      if (currentUser) {
+        authBtn.textContent = currentUser.name.split(' ')[0];
+        authBtn.onclick = () => showPage('login');
+        loginForm.classList.add('hidden');
+        userProfile.classList.remove('hidden');
+        document.getElementById('user-name-display').textContent = currentUser.name;
+        document.getElementById('user-email-display').textContent = currentUser.email;
+      } else {
+        authBtn.textContent = 'Login';
+        authBtn.onclick = () => showPage('login');
+        loginForm.classList.remove('hidden');
+        userProfile.classList.add('hidden');
+      }
+    }
+    
+    // Help Functions
+    function submitHelpForm(e) {
+      e.preventDefault();
+      showToast('Message sent! We\'ll respond soon.', '✉️');
+      e.target.reset();
+    }
+    
+    // Toast Notification
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      
+      toast.classList.remove('translate-y-full', 'opacity-0');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-full', 'opacity-0');
+      }, 3000);
+    }
+    
+    // Initialize on Load
+    const storedUser = localStorage.getItem('notebook_user');
+    if (storedUser) {
+      const userData = JSON.parse(storedUser);
+      currentUser = { email: userData.email, name: userData.name };
+      updateAuthUI();
+    }
+    
+    updateUI();
+    renderCart();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cbc4d763400d220',t:'MTc3MDczMzgwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
